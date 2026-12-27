@@ -1,29 +1,28 @@
 import React, { useEffect, useState } from "react";
 import {
   View, Text, TouchableOpacity, StyleSheet,
-  ActivityIndicator, Alert,
+  ActivityIndicator, Alert, Platform,
 } from "react-native";
 import * as WebBrowser from "expo-web-browser";
 import * as Google from "expo-auth-session/providers/google";
-import { makeRedirectUri } from "expo-auth-session";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useApp } from "../contexts/AppContext";
-import { GOOGLE_CLIENT_ID } from "../config";
+import { GOOGLE_ANDROID_CLIENT_ID, GOOGLE_IOS_CLIENT_ID } from "../config";
 
 WebBrowser.maybeCompleteAuthSession();
 
-// Expo auth proxy redirect URI — add this to Google Cloud Console
-const REDIRECT_URI = makeRedirectUri({ useProxy: true });
+const GOOGLE_READY = Boolean(Platform.OS === "ios" ? GOOGLE_IOS_CLIENT_ID : GOOGLE_ANDROID_CLIENT_ID);
 
 export default function LoginScreen() {
   const { colors, t, login } = useApp();
   const [busy, setBusy] = useState(false);
   const [appleAvailable, setAppleAvailable] = useState(false);
 
-  const [, response, promptAsync] = Google.useAuthRequest(
-    { clientId: GOOGLE_CLIENT_ID || "placeholder" },
-    { useProxy: true },
-  );
+  const [, response, promptAsync] = Google.useAuthRequest({
+    // ค่า placeholder กันหน้า Login ล่มเมื่อยังไม่ได้ตั้ง Client ID
+    androidClientId: GOOGLE_ANDROID_CLIENT_ID || "placeholder",
+    iosClientId: GOOGLE_IOS_CLIENT_ID || "placeholder",
+  });
 
   useEffect(() => {
     AppleAuthentication.isAvailableAsync()
@@ -53,6 +52,7 @@ export default function LoginScreen() {
         email: info.email,
         picture: info.picture,
         provider: "google",
+        token,
       });
     } catch {
       Alert.alert(t("error"), t("googleFetchFail"));
@@ -62,20 +62,13 @@ export default function LoginScreen() {
   }
 
   async function handleGoogle() {
-    if (!GOOGLE_CLIENT_ID) {
-      Alert.alert(
-        t("googleNotReady"),
-        `${t("googleNotReadyMsg")}\n\nRedirect URI ที่ต้องเพิ่มใน Google Console:\n\n${REDIRECT_URI}`,
-        [
-          { text: t("cancel"), style: "cancel" },
-          { text: "OK" },
-        ],
-      );
+    if (!GOOGLE_READY) {
+      Alert.alert(t("googleNotReady"), t("googleNotReadyMsg"));
       return;
     }
     setBusy(true);
     try {
-      await promptAsync({ useProxy: true });
+      await promptAsync();
     } finally {
       setBusy(false);
     }
@@ -100,6 +93,7 @@ export default function LoginScreen() {
         email: cred.email,
         picture: null,
         provider: "apple",
+        token: cred.identityToken,
       });
     } catch (e) {
       if (e.code !== "ERR_REQUEST_CANCELED") {

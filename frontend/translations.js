@@ -1,5 +1,6 @@
 export const TR = {
   th: {
+    duplicateSlip: "สลิปนี้อาจซ้ำกับรายการที่บันทึกแล้ว กรุณาตรวจสอบ",
     // Nav
     home: "หน้าหลัก", scan: "สแกนสลิป", transactions: "ธุรกรรม",
     analysis: "วิเคราะห์", importCSV: "นำเข้า CSV", settings: "ตั้งค่า",
@@ -262,6 +263,7 @@ export const TR = {
     noConnection: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต",
   },
   en: {
+    duplicateSlip: "This slip may already be saved. Please check.",
     // Nav
     home: "Home", scan: "Scan", transactions: "Transactions",
     analysis: "Analysis", importCSV: "Import CSV", settings: "Settings",

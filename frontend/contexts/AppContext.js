@@ -147,23 +147,24 @@ export function AppProvider({ children }) {
         name: userData.name ?? null,
         email: userData.email ?? null,
         picture: userData.picture ?? null,
+        token: userData.token ?? null,
       }, { timeout: 15000 });
 
       const { token, user: backendUser } = res.data;
       axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
       await AsyncStorage.setItem("authToken", token).catch(() => {});
 
+      const { token: _providerToken, ...profile } = userData;
       const merged = {
-        ...userData,
+        ...profile,
         id: backendUser.id,
         provider_id: providerId,
       };
       setUser(merged);
       await AsyncStorage.setItem("user", JSON.stringify(merged)).catch(() => {});
-    } catch {
-      const localUser = { ...userData, id: providerId, provider_id: providerId };
-      setUser(localUser);
-      await AsyncStorage.setItem("user", JSON.stringify(localUser)).catch(() => {});
+    } catch (e) {
+      // ไม่สร้างผู้ใช้ปลอมในเครื่อง ให้หน้า Login แจ้งว่าเข้าสู่ระบบไม่สำเร็จ
+      throw e;
     }
   }
 

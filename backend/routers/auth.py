@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from backend.database import get_db, _is_sqlite
 from backend.models import User
 from backend.auth_utils import create_token, get_current_user
+from backend.services.identity import verify_google, verify_apple
 
 router = APIRouter()
 
@@ -19,10 +20,19 @@ class LoginRequest(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None
     picture: Optional[str] = None
+    token: Optional[str] = None  # Google access token หรือ Apple identity token
 
 
 @router.post("/login")
 def login(req: LoginRequest, db: Session = Depends(get_db)):
+    if req.provider in ("google", "apple"):
+        if not req.token:
+            raise HTTPException(status_code=401, detail="ยืนยันตัวตนไม่สำเร็จ")
+        verify = verify_google if req.provider == "google" else verify_apple
+        req.provider_id = verify(req.token)
+    elif req.provider != "guest" or len(req.provider_id) < 12:
+        raise HTTPException(status_code=400, detail="Invalid login")
+
     user = db.query(User).filter(
         User.provider == req.provider,
         User.provider_id == req.provider_id,

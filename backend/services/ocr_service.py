@@ -23,16 +23,13 @@ MEDIA_TYPES = {
     ".webp": "image/webp",
 }
 _GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta/models"
-_DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.0-flash-lite")
+_DEFAULT_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_URL = f"{_GEMINI_BASE}/{_DEFAULT_MODEL}:generateContent"
 
 # Fallback models tried in order if the primary model has quota=0
 _FALLBACK_MODELS = [
-    "gemini-2.0-flash-lite",
-    "gemini-2.0-flash",
-    "gemini-2.5-flash",
-    "gemini-1.5-flash",
-    "gemini-1.5-flash-8b",
+    "gemini-3.5-flash-lite",
+    "gemini-3.6-flash",
 ]
 
 
@@ -43,7 +40,7 @@ def _gemini_post(api_key: str, payload: dict) -> dict:
     for model in models:
         url = f"{_GEMINI_BASE}/{model}:generateContent"
         acquire()
-        resp = httpx.post(url, params={"key": api_key}, json=payload, timeout=60)
+        resp = httpx.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=60)
         if resp.status_code == 429:
             body = resp.json()
             msg = body.get("error", {}).get("message", "")
@@ -54,7 +51,7 @@ def _gemini_post(api_key: str, payload: dict) -> dict:
             logger.warning("Gemini 429 on %s — waiting 30s", model)
             time.sleep(30)
             acquire()
-            resp = httpx.post(url, params={"key": api_key}, json=payload, timeout=60)
+            resp = httpx.post(url, headers={"x-goog-api-key": api_key}, json=payload, timeout=60)
             if resp.status_code == 429:
                 last_err = RuntimeError("Gemini API เกินโควต้า กรุณารอ 1 นาทีแล้วลองใหม่")
                 continue
@@ -160,7 +157,7 @@ def extract_slip_data(image_path: str, hint: str = None) -> dict:
         result = json.loads(match.group())
         result["transaction_date"] = parse_date(result.get("date_str"))
         result.setdefault("raw_text", "")
-        result.setdefault("amount", 0.0)
+        result["amount"] = float(str(result.get("amount") or 0).replace(",", ""))
         result.setdefault("bank_name", "ไม่ระบุ")
         result.setdefault("sender_name", None)
         result.setdefault("receiver_name", None)

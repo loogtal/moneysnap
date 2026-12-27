@@ -63,6 +63,6 @@ make start-frontend
 
 ## Notes
 
-- ตั้งค่า `ANTHROPIC_API_KEY` ใน environment เพื่อให้ AI tips ทำงาน
+- ตั้งค่า `GOOGLE_API_KEY`, `JWT_SECRET` และ `GOOGLE_CLIENT_IDS` ตาม `.env.example`
 - backend จะให้ API ที่ `http://127.0.0.1:8000`
 - frontend จะเชื่อมต่อกับ backend ผ่าน `frontend/config.js`

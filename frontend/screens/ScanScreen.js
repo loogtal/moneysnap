@@ -100,6 +100,7 @@ export default function ScanScreen({ navigation }) {
         timeout: 120000,
       });
       setResult(res.data);
+      if (res.data.possible_duplicate) Alert.alert("⚠️", t("duplicateSlip"));
       if (notificationsEnabled) {
         const amt = res.data.amount?.toFixed(2) ?? "0.00";
         sendScanSuccess(t("notifScanTitle"), `฿${amt}`);

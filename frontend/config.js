@@ -1,6 +1,8 @@
 export const API_BASE_URL = "https://moneysnap-production.up.railway.app/api";
 
-// Google Web OAuth 2.0 Client ID
-// Get it from: https://console.cloud.google.com/ → APIs & Services → Credentials
-// Add this Authorized redirect URI: https://auth.expo.io/@liserosaliz/moneysnap
-export const GOOGLE_CLIENT_ID = "907359571394-omnuuvphbg8ls1l60i57bj7r18m9ethm.apps.googleusercontent.com";
+// Google OAuth Client ID แยกตามแพลตฟอร์ม (Google Cloud Console → Credentials)
+// Android: package com.liserosaliz.moneysnap + SHA-1 จาก `eas credentials`
+// iOS: bundle ID com.liserosaliz.moneysnap
+// ใส่ค่าเดียวกันใน Railway ตัวแปร GOOGLE_CLIENT_IDS (คั่นด้วย ,)
+export const GOOGLE_ANDROID_CLIENT_ID = "";
+export const GOOGLE_IOS_CLIENT_ID = "";

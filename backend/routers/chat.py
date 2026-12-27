@@ -72,7 +72,7 @@ async def chat_endpoint(
 
     payload = {
         "contents": [{"parts": [{"text": "".join(conv_parts)}]}],
-        "generationConfig": {"maxOutputTokens": 600, "temperature": 0.8},
+        "generationConfig": {"maxOutputTokens": 2000, "temperature": 0.8},
     }
 
     try:

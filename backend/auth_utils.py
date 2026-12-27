@@ -1,4 +1,6 @@
+import logging
 import os
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
@@ -7,7 +9,11 @@ from sqlalchemy.orm import Session
 
 from backend.database import get_db
 
-SECRET = os.environ.get("JWT_SECRET", "moneysnap-dev-secret-change-in-production")
+SECRET = os.environ.get("JWT_SECRET")
+if not SECRET:
+    # ไม่ใช้ค่า default ที่อยู่ใน repo สาธารณะ
+    logging.getLogger(__name__).warning("JWT_SECRET not set: sessions reset on every restart")
+    SECRET = secrets.token_hex(32)
 ALGORITHM = "HS256"
 EXPIRE_DAYS = 90
 

@@ -53,12 +53,22 @@ async def scan_slip(
         raise HTTPException(status_code=500, detail=f"Gemini API error: {e.response.status_code}")
     except Exception as e:
         file_path.unlink(missing_ok=True)
-        raise HTTPException(status_code=500, detail=f"วิเคราะห์สลิปไม่สำเร็จ: {e}")
+        raise HTTPException(status_code=500, detail="วิเคราะห์สลิปไม่สำเร็จ")
+    finally:
+        # สลิปมีข้อมูลส่วนบุคคล: ลบรูปทันทีหลังอ่านเสร็จ
+        file_path.unlink(missing_ok=True)
 
     category = categorize(slip_data.get("raw_text", ""))
+    duplicate = db.query(Transaction.id).filter(
+        Transaction.user_id == current_user.id,
+        Transaction.amount == slip_data.get("amount", 0.0),
+        Transaction.transaction_date == slip_data.get("transaction_date"),
+        Transaction.sender_name == slip_data.get("sender_name"),
+        Transaction.receiver_name == slip_data.get("receiver_name"),
+    ).first() is not None
+
     transaction = Transaction(
         user_id=current_user.id,
-        slip_image_path=str(file_path),
         sender_name=slip_data.get("sender_name"),
         receiver_name=slip_data.get("receiver_name"),
         amount=slip_data.get("amount", 0.0),
@@ -81,36 +91,5 @@ async def scan_slip(
         "transaction_date": transaction.transaction_date.isoformat() if transaction.transaction_date else None,
         "transaction_type": transaction.transaction_type,
         "category": transaction.category,
+        "possible_duplicate": duplicate,
     }
-
-
-@router.get("/list-models")
-def list_models():
-    """List Gemini models available for the current API key."""
-    import os, httpx as _httpx
-    api_key = os.environ.get("GOOGLE_API_KEY", "")
-    if not api_key:
-        return {"error": "GOOGLE_API_KEY not set"}
-    try:
-        resp = _httpx.get(
-            "https://generativelanguage.googleapis.com/v1beta/models",
-            params={"key": api_key},
-            timeout=15,
-        )
-        resp.raise_for_status()
-        names = [m["name"] for m in resp.json().get("models", []) if "generateContent" in m.get("supportedGenerationMethods", [])]
-        return {"models": names}
-    except Exception as e:
-        return {"error": str(e)}
-
-
-@router.get("/test-api")
-def test_gemini_api():
-    """Check GOOGLE_API_KEY format without consuming quota."""
-    import os
-    api_key = os.environ.get("GOOGLE_API_KEY", "")
-    if not api_key:
-        return {"status": "no_key", "detail": "GOOGLE_API_KEY ไม่ได้ตั้งค่าใน Railway Variables"}
-    if not api_key.startswith("AIza"):
-        return {"status": "invalid_format", "detail": "Key ผิดรูปแบบ ต้องขึ้นต้นด้วย AIza", "preview": f"{api_key[:8]}...{api_key[-4:]}"}
-    return {"status": "ok", "preview": f"{api_key[:8]}...{api_key[-4:]}"}
