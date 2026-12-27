@@ -7,6 +7,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 import { useApp } from "../contexts/AppContext";
+import { localDate } from "../services/date";
 
 const MONTH_TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
 const MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -60,7 +61,7 @@ export default function CalendarScreen() {
 
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const startDay = new Date(year, month, 1).getDay();
-  const todayStr = today.toISOString().slice(0, 10);
+  const todayStr = localDate(today);
   const monthNames = language === "th" ? MONTH_TH : MONTH_EN;
   const dayNames = language === "th" ? DAY_TH : DAY_EN;
   const s = styles(colors);

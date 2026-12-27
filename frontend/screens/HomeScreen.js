@@ -10,6 +10,7 @@ import { API_BASE_URL } from "../config";
 import SpendingChart from "../components/SpendingChart";
 import SlipCard from "../components/SlipCard";
 import { useApp } from "../contexts/AppContext";
+import { localDate, localMonth } from "../services/date";
 
 function Avatar({ uri, name, size, colors }) {
   const initial = name ? name.charAt(0).toUpperCase() : "?";
@@ -60,7 +61,7 @@ export default function HomeScreen({ navigation }) {
       setSummary(s.data.summary || []);
       const all = tx.data.results || [];
       setRecent(all.slice(0, 5));
-      const todayStr = new Date().toISOString().slice(0, 10);
+      const todayStr = localDate();
       const todayTxs = all.filter((tx) => tx.transaction_date?.slice(0, 10) === todayStr);
       setTodayIncome(todayTxs.filter((tx) => tx.transaction_type === "income").reduce((s, tx) => s + (tx.amount || 0), 0));
       setTodayExpense(todayTxs.filter((tx) => tx.transaction_type !== "income").reduce((s, tx) => s + (tx.amount || 0), 0));
@@ -72,15 +73,16 @@ export default function HomeScreen({ navigation }) {
 
   async function checkBudgetAlert() {
     try {
-      const currentMonth = new Date().toISOString().slice(0, 7);
+      const currentMonth = localMonth();
       const last = await AsyncStorage.getItem("last_budget_month").catch(() => null);
       if (last === currentMonth) return;
       await AsyncStorage.setItem("last_budget_month", currentMonth).catch(() => {});
       if (!last) return;
 
       const prevDate = new Date();
+      prevDate.setDate(1);
       prevDate.setMonth(prevDate.getMonth() - 1);
-      const prevMonth = prevDate.toISOString().slice(0, 7);
+      const prevMonth = localMonth(prevDate);
 
       const CAT_KEYS = { food: "catFood", shopping: "catShopping", transport: "catTransport", bills: "catBills", health: "catHealth", entertainment: "catEntertainment", other: "catOther" };
 
@@ -107,7 +109,7 @@ export default function HomeScreen({ navigation }) {
     } catch {}
   }
 
-  const thisMonth = summary.filter((item) => item.month === new Date().toISOString().slice(0, 7));
+  const thisMonth = summary.filter((item) => item.month === localMonth());
   const monthIncome = thisMonth.filter((r) => r.transaction_type === "income").reduce((s, r) => s + Number(r.total), 0);
   const monthExpense = thisMonth.filter((r) => r.transaction_type !== "income").reduce((s, r) => s + Number(r.total), 0);
   const monthNet = monthIncome - monthExpense;

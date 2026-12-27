@@ -8,6 +8,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 import { useApp } from "../contexts/AppContext";
+import { localDate } from "../services/date";
 
 const CATEGORIES = ["food", "shopping", "transport", "bills", "health", "entertainment", "other"];
 
@@ -30,7 +31,7 @@ export default function QuickAddScreen({ navigation }) {
   }, []));
   const [receiver, setReceiver] = useState("");
   const [note, setNote] = useState("");
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(localDate());
   const [saving, setSaving] = useState(false);
 
   const s = styles(colors);

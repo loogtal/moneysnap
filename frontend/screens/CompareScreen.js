@@ -5,13 +5,14 @@ import {
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 import { useApp } from "../contexts/AppContext";
+import { localMonth } from "../services/date";
 
 function buildMonthOptions() {
   const opts = [];
   const now = new Date();
   for (let i = 0; i < 13; i++) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    opts.push(d.toISOString().slice(0, 7));
+    opts.push(localMonth(d));
   }
   return opts;
 }

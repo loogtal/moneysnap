@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -6,8 +5,9 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from backend.services.clock import now_th
 from backend.database import get_db, _is_sqlite
-from backend.models import User
+from backend.models import Budget, TipsCache, Transaction, User
 from backend.auth_utils import create_token, get_current_user
 from backend.services.identity import verify_google, verify_apple
 
@@ -78,7 +78,7 @@ def get_me(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    month = datetime.now().strftime("%Y-%m")
+    month = now_th().strftime("%Y-%m")
     date_expr = "strftime('%Y-%m', transaction_date)" if _is_sqlite else "to_char(transaction_date, 'YYYY-MM')"
 
     row = db.execute(
@@ -122,3 +122,17 @@ def get_me(
             "expense": float(month_row.expense or 0),
         },
     }
+
+
+@router.delete("/me")
+def delete_me(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    uid = current_user.id
+    db.query(Transaction).filter(Transaction.user_id == uid).delete()
+    db.query(Budget).filter(Budget.user_id == uid).delete()
+    db.query(TipsCache).filter(TipsCache.month.like(f"{uid}\\_%", escape="\\")).delete(synchronize_session=False)
+    db.delete(current_user)
+    db.commit()
+    return {"ok": True}

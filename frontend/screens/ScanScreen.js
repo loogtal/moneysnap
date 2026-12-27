@@ -8,6 +8,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../config";
 import CategoryBadge from "../components/CategoryBadge";
 import { useApp } from "../contexts/AppContext";
+import { localMonth } from "../services/date";
 import { sendScanSuccess } from "../services/notifications";
 
 const BASE_URL = API_BASE_URL.replace("/api", "");
@@ -36,7 +37,7 @@ export default function ScanScreen({ navigation }) {
       ]);
       const budget = (budgetsRes.data.budgets || []).find((b) => b.category === category);
       if (!budget || !budget.budget) return;
-      const month = new Date().toISOString().slice(0, 7);
+      const month = localMonth();
       const row = (analysisRes.data.summary || []).find((r) => r.month === month && r.category === category && r.transaction_type !== "income");
       const spent = row?.total || 0;
       const pct = spent / budget.budget;

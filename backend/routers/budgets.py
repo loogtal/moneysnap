@@ -1,4 +1,3 @@
-from datetime import datetime
 from typing import Optional
 
 from fastapi import APIRouter, Depends
@@ -6,6 +5,7 @@ from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from backend.services.clock import now_th
 from backend.database import get_db, _is_sqlite
 from backend.models import Budget, User
 from backend.auth_utils import get_current_user
@@ -24,7 +24,7 @@ def get_budgets(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    month = datetime.now().strftime("%Y-%m")
+    month = now_th().strftime("%Y-%m")
     date_expr = "strftime('%Y-%m', transaction_date)" if _is_sqlite else "to_char(transaction_date, 'YYYY-MM')"
 
     spent_rows = db.execute(

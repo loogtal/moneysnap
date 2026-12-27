@@ -6,6 +6,7 @@ import {
 import axios from "axios";
 import { API_BASE_URL } from "../config";
 import { useApp } from "../contexts/AppContext";
+import { localMonth } from "../services/date";
 import { exportMonthlyReport } from "../services/pdfExport";
 
 const MONTH_TH = ["ม.ค.","ก.พ.","มี.ค.","เม.ย.","พ.ค.","มิ.ย.","ก.ค.","ส.ค.","ก.ย.","ต.ค.","พ.ย.","ธ.ค."];
@@ -14,8 +15,9 @@ const MONTH_EN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","N
 function last12Months() {
   return Array.from({ length: 12 }, (_, i) => {
     const d = new Date();
+    d.setDate(1);
     d.setMonth(d.getMonth() - i);
-    return d.toISOString().slice(0, 7);
+    return localMonth(d);
   });
 }
 

@@ -7,6 +7,7 @@ import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { API_BASE_URL } from "../config";
 import { useApp } from "../contexts/AppContext";
+import { localMonth } from "../services/date";
 
 function ScoreCircle({ score, colors }) {
   const color = score >= 80 ? colors.success : score >= 50 ? "#f59e0b" : colors.danger;
@@ -50,7 +51,7 @@ export default function HealthScreen() {
   async function load() {
     setLoading(true);
     try {
-      const month = new Date().toISOString().slice(0, 7);
+      const month = localMonth();
       const [analysisRes, budgetsRes, goalsRaw] = await Promise.all([
         axios.get(`${API_BASE_URL}/analysis/monthly`),
         axios.get(`${API_BASE_URL}/budgets`),

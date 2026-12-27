@@ -10,6 +10,7 @@ import axios from "axios";
 import { API_BASE_URL } from "../config";
 import CategoryBadge from "../components/CategoryBadge";
 import { useApp } from "../contexts/AppContext";
+import { localMonth } from "../services/date";
 import { exportTransactionsCSV } from "../services/csvExport";
 
 const MONTHS = ["01","02","03","04","05","06","07","08","09","10","11","12"];
@@ -28,7 +29,7 @@ export default function TransactionsScreen({ navigation }) {
   const currentYear = now.getFullYear();
   const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
 
-  useFocusEffect(useCallback(() => { load(); }, []));
+  useFocusEffect(useCallback(() => { load(); }, [filterMonth, filterTag]));
 
   async function load(q = search, m = filterMonth, tg = filterTag) {
     try {
@@ -69,7 +70,7 @@ export default function TransactionsScreen({ navigation }) {
 
   async function exportCSV() {
     try {
-      const month = filterMonth ? `${currentYear}-${filterMonth}` : new Date().toISOString().slice(0, 7);
+      const month = filterMonth ? `${currentYear}-${filterMonth}` : localMonth();
       await exportTransactionsCSV({ transactions, month, language });
     } catch {
       Alert.alert(t("error"), t("exportCSVFail"));

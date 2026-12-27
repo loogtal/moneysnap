@@ -6,7 +6,7 @@ import {
 import axios from "axios";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as LocalAuthentication from "expo-local-authentication";
-import * as FileSystem from "expo-file-system";
+import * as FileSystem from "expo-file-system/legacy";
 import * as Sharing from "expo-sharing";
 import * as DocumentPicker from "expo-document-picker";
 import { API_BASE_URL } from "../config";
@@ -190,6 +190,24 @@ export default function SettingsScreen({ navigation }) {
     ]);
   }
 
+  function handleDeleteAccount() {
+    Alert.alert(t("deleteAccount"), t("deleteAccountConfirm"), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("delete"), style: "destructive",
+        onPress: async () => {
+          try {
+            await axios.delete(`${API_BASE_URL}/auth/me`);
+            await AsyncStorage.multiRemove([...BACKUP_KEYS, "guestId"]);
+            await logout();
+          } catch {
+            Alert.alert(t("error"), t("deleteFailed"));
+          }
+        },
+      },
+    ]);
+  }
+
   const isGuest = !user || user.provider === "guest";
   const displayName = profile?.name ?? user?.name ?? t("guest");
   const displayEmail = profile?.email ?? user?.email ?? null;
@@ -253,6 +271,9 @@ export default function SettingsScreen({ navigation }) {
 
             <TouchableOpacity style={s.signOutBtn} onPress={handleLogout}>
               <Text style={s.signOutText}>{t("signOut")}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={{ alignItems: "center", paddingBottom: 14 }} onPress={handleDeleteAccount}>
+              <Text style={{ color: colors.subtext, fontSize: 12 }}>{t("deleteAccount")}</Text>
             </TouchableOpacity>
           </>
         )}

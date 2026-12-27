@@ -9,6 +9,7 @@ import { API_BASE_URL } from "../config";
 import AiTipCard from "../components/AiTipCard";
 import SpendingChart from "../components/SpendingChart";
 import { useApp } from "../contexts/AppContext";
+import { localDate, localMonth } from "../services/date";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { exportMonthlyReport } from "../services/pdfExport";
 import { exportTransactionsCSV } from "../services/csvExport";
@@ -49,7 +50,7 @@ export default function AnalysisScreen({ navigation }) {
 
   async function loadTips() {
     try {
-      const month = new Date().toISOString().slice(0, 7);
+      const month = localMonth();
       const res = await axios.post(`${API_BASE_URL}/analysis/ai-tips`, { month });
       setTips(res.data.tips || "");
     } catch {
@@ -63,12 +64,12 @@ export default function AnalysisScreen({ navigation }) {
       const res = await axios.get(`${API_BASE_URL}/transactions`, { params: { page: 1, page_size: 500 } });
       const all = res.data.results || [];
       const now = new Date();
-      const today = now.toISOString().slice(0, 10);
+      const today = localDate(now);
 
       function daysAgo(n) {
         const d = new Date(now);
         d.setDate(d.getDate() - n);
-        return d.toISOString().slice(0, 10);
+        return localDate(d);
       }
 
       const thisWeekStart = daysAgo(6);
@@ -98,7 +99,7 @@ export default function AnalysisScreen({ navigation }) {
   async function handleShare() {
     setSharingSum(true);
     try {
-      const month = new Date().toISOString().slice(0, 7);
+      const month = localMonth();
       const rows = summary.filter((r) => r.month === month);
       const income = rows.filter((r) => r.transaction_type === "income").reduce((s, r) => s + r.total, 0);
       const expense = rows.filter((r) => r.transaction_type !== "income").reduce((s, r) => s + r.total, 0);
@@ -117,7 +118,7 @@ export default function AnalysisScreen({ navigation }) {
     setExportingCSV(true);
     try {
       const now = new Date();
-      const month = now.toISOString().slice(0, 7);
+      const month = localMonth(now);
       const res = await axios.get(`${API_BASE_URL}/transactions`, { params: { page: 1, page_size: 500, year: now.getFullYear(), month: now.getMonth() + 1 } });
       await exportTransactionsCSV({ transactions: res.data.results || [], month, language });
     } catch {
@@ -131,7 +132,7 @@ export default function AnalysisScreen({ navigation }) {
     setExportingPDF(true);
     try {
       const now = new Date();
-      const month = now.toISOString().slice(0, 7);
+      const month = localMonth(now);
       const res = await axios.get(`${API_BASE_URL}/transactions`, { params: { page: 1, page_size: 500, year: now.getFullYear(), month: now.getMonth() + 1 } });
       await exportMonthlyReport({ transactions: res.data.results || [], month, language, userName: user?.name ?? null });
     } catch {
@@ -148,21 +149,22 @@ export default function AnalysisScreen({ navigation }) {
     setSummary([]);
     setTips("");
     setWeeklyData(null);
-    const month = new Date().toISOString().slice(0, 7);
+    const month = localMonth();
     await axios.delete(`${API_BASE_URL}/analysis/ai-tips/${month}`).catch(() => {});
     loadChart();
     loadTips();
     loadWeekly();
   }
 
-  const currentMonth = new Date().toISOString().slice(0, 7);
+  const currentMonth = localMonth();
   const thisMonth = summary.filter((item) => item.month === currentMonth);
 
   // Build last 6 months trend data
   const trendMonths = Array.from({ length: 6 }, (_, i) => {
     const d = new Date();
+    d.setDate(1);
     d.setMonth(d.getMonth() - (5 - i));
-    return d.toISOString().slice(0, 7);
+    return localMonth(d);
   });
 
   const trendData = trendMonths.map((m) => {

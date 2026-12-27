@@ -1,5 +1,7 @@
 export const TR = {
   th: {
+    deleteAccount: "ลบบัญชี",
+    deleteAccountConfirm: "ลบบัญชีและรายการทั้งหมดถาวร กู้คืนไม่ได้",
     duplicateSlip: "สลิปนี้อาจซ้ำกับรายการที่บันทึกแล้ว กรุณาตรวจสอบ",
     // Nav
     home: "หน้าหลัก", scan: "สแกนสลิป", transactions: "ธุรกรรม",
@@ -263,6 +265,8 @@ export const TR = {
     noConnection: "เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ต",
   },
   en: {
+    deleteAccount: "Delete account",
+    deleteAccountConfirm: "Permanently delete your account and all records. This cannot be undone.",
     duplicateSlip: "This slip may already be saved. Please check.",
     // Nav
     home: "Home", scan: "Scan", transactions: "Transactions",

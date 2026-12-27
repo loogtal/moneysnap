@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from sqlalchemy import extract, nullslast
 from sqlalchemy.orm import Session
 
+from backend.services.clock import now_th
 from backend.database import get_db
 from backend.models import Transaction, User
 from backend.auth_utils import get_current_user
@@ -69,7 +70,7 @@ def create_transaction(
         except ValueError:
             tx_date = None
     if tx_date is None:
-        tx_date = datetime.utcnow()
+        tx_date = now_th()
 
     transaction = Transaction(
         user_id=current_user.id,
